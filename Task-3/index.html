@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-mode="scientific">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A responsive, modern glassmorphism calculator with history tracking, theme toggles, and safe calculations.">
-  <title>Premium Glassmorphic Calculator</title>
+  <meta name="description" content="A responsive, modern glassmorphism scientific and standard calculator with trigonometry, logarithms, memory, history tracking, and theme toggles.">
+  <title>CALC.io — Scientific Glassmorphic Calculator</title>
   
-  <!-- Google Fonts - Plus Jakarta Sans -->
+  <!-- Google Fonts - Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <!-- FontAwesome Icons for modern action glyphs -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -23,12 +23,18 @@
   <div class="bg-glow bg-glow-2"></div>
   
   <main class="calculator-container" id="calculator-app">
-    <!-- Calculator Header with Theme and History Panel Toggle -->
+    <!-- Calculator Header with Mode Switcher, Theme and History Panel Toggle -->
     <header class="calc-header">
       <div class="logo">
         <i class="fa-solid fa-calculator logo-icon"></i>
         <span>CALC<span class="accent-text">.io</span></span>
       </div>
+
+      <div class="mode-switcher" role="tablist" aria-label="Calculator mode">
+        <button id="mode-standard" class="mode-btn" role="tab" aria-selected="false" data-mode="standard">Standard</button>
+        <button id="mode-scientific" class="mode-btn active" role="tab" aria-selected="true" data-mode="scientific">Scientific</button>
+      </div>
+
       <div class="header-controls">
         <button id="theme-toggle" class="control-btn" aria-label="Toggle theme" title="Toggle Theme">
           <i class="fa-solid fa-moon theme-icon-dark"></i>
@@ -42,48 +48,110 @@
 
     <!-- Calculator Display Screen -->
     <section class="calc-display" aria-label="Calculator display screen">
+      <div class="display-status">
+        <div class="status-left">
+          <button id="angle-toggle" class="status-badge angle-badge sci-only" title="Toggle Degrees / Radians (Shortcut: D)" aria-label="Toggle angle unit">DEG</button>
+          <span id="memory-badge" class="status-badge memory-badge sci-only hidden" title="Memory value stored">M</span>
+          <span id="paren-badge" class="status-badge paren-badge sci-only hidden" title="Open parentheses count"></span>
+        </div>
+        <button id="copy-btn" class="status-action-btn" title="Copy display value (Ctrl+C)" aria-label="Copy display value">
+          <i class="fa-regular fa-copy"></i>
+        </button>
+      </div>
       <div class="display-history" id="display-history" aria-live="polite"></div>
       <div class="display-main" id="display-main" aria-live="polite">0</div>
     </section>
 
-    <!-- Calculator Keypad -->
-    <section class="calc-keypad" id="keypad" aria-label="Calculator keypad">
-      <!-- Row 1: Actions -->
-      <button class="key btn-action btn-clear span-2" data-type="clear" data-key="Escape" aria-label="Clear all">C</button>
-      <button class="key btn-action" data-type="backspace" data-key="Backspace" aria-label="Delete last digit"><i class="fa-solid fa-delete-left"></i></button>
-      <button class="key btn-operator" data-type="operator" data-val="/" data-key="/" aria-label="Divide">÷</button>
-      
-      <!-- Row 2: Numbers & Operator -->
-      <button class="key btn-number" data-type="number" data-val="7" data-key="7">7</button>
-      <button class="key btn-number" data-type="number" data-val="8" data-key="8">8</button>
-      <button class="key btn-number" data-type="number" data-val="9" data-key="9">9</button>
-      <button class="key btn-operator" data-type="operator" data-val="*" data-key="*" aria-label="Multiply">×</button>
-      
-      <!-- Row 3: Numbers & Operator -->
-      <button class="key btn-number" data-type="number" data-val="4" data-key="4">4</button>
-      <button class="key btn-number" data-type="number" data-val="5" data-key="5">5</button>
-      <button class="key btn-number" data-type="number" data-val="6" data-key="6">6</button>
-      <button class="key btn-operator" data-type="operator" data-val="-" data-key="-">−</button>
-      
-      <!-- Row 4: Numbers & Operator -->
-      <button class="key btn-number" data-type="number" data-val="1" data-key="1">1</button>
-      <button class="key btn-number" data-type="number" data-val="2" data-key="2">2</button>
-      <button class="key btn-number" data-type="number" data-val="3" data-key="3">3</button>
-      <button class="key btn-operator" data-type="operator" data-val="+" data-key="+">+</button>
-      
-      <!-- Row 5: Decimals, Equal -->
-      <button class="key btn-number span-2" data-type="number" data-val="0" data-key="0">0</button>
-      <button class="key btn-number" data-type="decimal" data-val="." data-key=".">.</button>
-      <button class="key btn-equal" data-type="equals" data-key="Enter" aria-label="Equals">=</button>
+    <!-- Memory Controls Bar (Scientific Mode) -->
+    <section class="memory-bar sci-only" id="memory-bar" aria-label="Memory controls">
+      <button class="mem-btn" data-mem="mc" title="Memory Clear" disabled>MC</button>
+      <button class="mem-btn" data-mem="mr" title="Memory Recall" disabled>MR</button>
+      <button class="mem-btn" data-mem="m+" title="Memory Add">M+</button>
+      <button class="mem-btn" data-mem="m-" title="Memory Subtract">M−</button>
+      <button class="mem-btn" data-mem="ms" title="Memory Store">MS</button>
     </section>
 
+    <!-- Unified Keypad Area -->
+    <div class="keypad-wrapper" id="keypad-wrapper">
+      <!-- Scientific Keypad -->
+      <section class="calc-keypad sci-keypad sci-only" id="sci-keypad" aria-label="Scientific keypad">
+        <!-- Row 1 -->
+        <button class="key btn-sci btn-toggle" id="second-btn" data-type="second" aria-pressed="false" title="Toggle 2nd functions">2nd</button>
+        <button class="key btn-sci" id="angle-key" data-type="angle" title="Switch DEG / RAD">DEG</button>
+        <button class="key btn-sci" data-type="paren" data-val="(" data-key="(" aria-label="Open parenthesis">(</button>
+        <button class="key btn-sci" data-type="paren" data-val=")" data-key=")" aria-label="Close parenthesis">)</button>
+
+        <!-- Row 2 -->
+        <button class="key btn-sci shiftable" data-type="func" data-val="sin(" data-alt-type="func" data-alt-val="sin⁻¹(" data-html="sin" data-alt-html="sin<sup>−1</sup>">sin</button>
+        <button class="key btn-sci shiftable" data-type="func" data-val="cos(" data-alt-type="func" data-alt-val="cos⁻¹(" data-html="cos" data-alt-html="cos<sup>−1</sup>">cos</button>
+        <button class="key btn-sci shiftable" data-type="func" data-val="tan(" data-alt-type="func" data-alt-val="tan⁻¹(" data-html="tan" data-alt-html="tan<sup>−1</sup>">tan</button>
+        <button class="key btn-sci shiftable" data-type="operator" data-val="^" data-alt-type="operator" data-alt-val="yroot" data-html="x<sup>y</sup>" data-alt-html="<sup>y</sup>√x" data-key="^">x<sup>y</sup></button>
+
+        <!-- Row 3 -->
+        <button class="key btn-sci shiftable" data-type="postfix" data-val="²" data-alt-type="postfix" data-alt-val="³" data-html="x<sup>2</sup>" data-alt-html="x<sup>3</sup>">x<sup>2</sup></button>
+        <button class="key btn-sci shiftable" data-type="func" data-val="√(" data-alt-type="func" data-alt-val="∛(" data-html="√x" data-alt-html="<sup>3</sup>√x">√x</button>
+        <button class="key btn-sci shiftable" data-type="func" data-val="log(" data-alt-type="func" data-alt-val="10^(" data-html="log" data-alt-html="10<sup>x</sup>">log</button>
+        <button class="key btn-sci shiftable" data-type="func" data-val="ln(" data-alt-type="func" data-alt-val="e^(" data-html="ln" data-alt-html="e<sup>x</sup>">ln</button>
+
+        <!-- Row 4 -->
+        <button class="key btn-sci shiftable" data-type="reciprocal" data-val="1/x" data-alt-type="func" data-alt-val="2^(" data-html="1/x" data-alt-html="2<sup>x</sup>">1/x</button>
+        <button class="key btn-sci" data-type="postfix" data-val="!" data-key="!" title="Factorial">n!</button>
+        <button class="key btn-sci" data-type="func" data-val="abs(" title="Absolute Value">|x|</button>
+        <button class="key btn-sci shiftable" data-type="operator" data-val="mod" data-alt-type="func" data-alt-val="log₂(" data-html="mod" data-alt-html="log<sub>2</sub>">mod</button>
+
+        <!-- Row 5 -->
+        <button class="key btn-sci" data-type="const" data-val="π" title="Pi (Shortcut: P)">π</button>
+        <button class="key btn-sci" data-type="const" data-val="e" title="Euler's Number (Shortcut: E)">e</button>
+        <button class="key btn-sci" data-type="exp" title="Scientific Notation (×10^)">EXP</button>
+        <button class="key btn-sci btn-ans" data-type="const" data-val="Ans" title="Last Answer (Shortcut: A)">Ans</button>
+      </section>
+
+      <!-- Standard Keypad -->
+      <section class="calc-keypad std-keypad" id="keypad" aria-label="Standard calculator keypad">
+        <!-- Row 1: Actions -->
+        <button class="key btn-action btn-clear" data-type="clear" data-key="Escape" aria-label="Clear all">C</button>
+        <button class="key btn-action" data-type="backspace" data-key="Backspace" aria-label="Delete last token"><i class="fa-solid fa-delete-left"></i></button>
+        <button class="key btn-action-neutral" data-type="postfix" data-val="%" data-key="%" aria-label="Percent">%</button>
+        <button class="key btn-operator" data-type="operator" data-val="/" data-key="/" aria-label="Divide">÷</button>
+        
+        <!-- Row 2: Numbers & Operator -->
+        <button class="key btn-number" data-type="number" data-val="7" data-key="7">7</button>
+        <button class="key btn-number" data-type="number" data-val="8" data-key="8">8</button>
+        <button class="key btn-number" data-type="number" data-val="9" data-key="9">9</button>
+        <button class="key btn-operator" data-type="operator" data-val="*" data-key="*" aria-label="Multiply">×</button>
+        
+        <!-- Row 3: Numbers & Operator -->
+        <button class="key btn-number" data-type="number" data-val="4" data-key="4">4</button>
+        <button class="key btn-number" data-type="number" data-val="5" data-key="5">5</button>
+        <button class="key btn-number" data-type="number" data-val="6" data-key="6">6</button>
+        <button class="key btn-operator" data-type="operator" data-val="-" data-key="-" aria-label="Subtract">−</button>
+        
+        <!-- Row 4: Numbers & Operator -->
+        <button class="key btn-number" data-type="number" data-val="1" data-key="1">1</button>
+        <button class="key btn-number" data-type="number" data-val="2" data-key="2">2</button>
+        <button class="key btn-number" data-type="number" data-val="3" data-key="3">3</button>
+        <button class="key btn-operator" data-type="operator" data-val="+" data-key="+" aria-label="Add">+</button>
+        
+        <!-- Row 5: Negate, Zero, Decimal, Equal -->
+        <button class="key btn-number" data-type="negate" aria-label="Toggle sign" title="Negate (Shortcut: N)">±</button>
+        <button class="key btn-number" data-type="number" data-val="0" data-key="0">0</button>
+        <button class="key btn-number" data-type="decimal" data-val="." data-key=".">.</button>
+        <button class="key btn-equal" data-type="equals" data-key="Enter" aria-label="Equals">=</button>
+      </section>
+    </div>
+
     <!-- Persistable Side Drawer for Calculation History -->
-    <aside class="history-sidebar" id="history-sidebar">
+    <aside class="history-sidebar" id="history-sidebar" aria-hidden="true">
       <div class="sidebar-header">
         <h3>History</h3>
-        <button id="clear-history" class="control-btn small-btn" title="Clear History" aria-label="Clear history">
-          <i class="fa-regular fa-trash-can"></i>
-        </button>
+        <div class="sidebar-actions">
+          <button id="clear-history" class="control-btn small-btn" title="Clear History" aria-label="Clear history">
+            <i class="fa-regular fa-trash-can"></i>
+          </button>
+          <button id="close-history" class="control-btn small-btn" title="Close History" aria-label="Close history">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
       </div>
       <div class="history-list" id="history-list">
         <div class="empty-history-msg">No calculations yet</div>
@@ -92,7 +160,7 @@
   </main>
 
   <footer class="footer-note">
-    Press <kbd class="keyboard-badge">Esc</kbd> for Clear, <kbd class="keyboard-badge">Back</kbd> for Backspace, <kbd class="keyboard-badge">Enter</kbd> for Equal. Supports full keyboard number pad.
+    <kbd class="keyboard-badge">Enter</kbd> Evaluate · <kbd class="keyboard-badge">Esc</kbd> Clear · <kbd class="keyboard-badge">^</kbd> Power · <kbd class="keyboard-badge">!</kbd> Factorial · <kbd class="keyboard-badge">P</kbd> π · <kbd class="keyboard-badge">S/O/T</kbd> Trig
   </footer>
 
   <!-- Core Javascript Logic -->
